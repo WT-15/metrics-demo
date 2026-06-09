@@ -15,7 +15,7 @@ interface LandingListProps {
   onEditLanding: (id: string) => void;
 }
 
-const layerColors: Record<string, string> = { ODS: 'default', DWD: 'blue', DWS: 'purple', ADS: 'red' };
+const layerColors: Record<string, string> = { DWS: 'purple', ADS: 'red' };
 const statusColors: Record<string, string> = { active: 'green', pending: 'orange', deprecated: 'default' };
 const catColors: Record<string, string> = { atomic: 'blue', derived: 'orange', derivative: 'purple' };
 

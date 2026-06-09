@@ -1,0 +1,125 @@
+<h2>指标落地 — 完整设计方案</h2>
+<p class="subtitle">基于已确认的需求：顶部Tab联动、1:N多目标落地、主题域预定义+可新增、四层数仓</p>
+
+<div class="section">
+  <h3>1. 导航结构</h3>
+  <div style="background:#f0f0f0; border-radius:8px; padding:12px; margin-bottom:16px; text-align:center;">
+    <span style="background:#1677ff; color:#fff; padding:6px 20px; border-radius:4px; margin-right:16px; font-weight:600;">指标注册</span>
+    <span style="padding:6px 20px; border:2px solid #1677ff; border-radius:4px; color:#1677ff; font-weight:600;">指标落地</span>
+  </div>
+  <p>App.tsx 顶部加两个 Tab，默认显示"指标注册"。点击"指标落地"切换到落地模块。</p>
+  <p style="font-size:13px; color:#666;">联动方式：URL 参数 <code>?tab=landing&metricId=a1</code> 实现跨 Tab 跳转并自动选中指标。</p>
+</div>
+
+<div class="section">
+  <h3>2. 数据模型 — 新增 LandingTarget</h3>
+  <div style="background:#1e1e1e; color:#d4d4d4; padding:16px; border-radius:8px; font-family:monospace; font-size:12px; margin-bottom:12px;">
+<pre style="margin:0;">interface LandingTarget {
+  id: string;
+  metricId: string;           // 关联已注册的指标
+  metricName: string;         // 冗余，便于展示
+  metricDisplayName: string;
+
+  // 数仓定位
+  layer: 'ODS' | 'DWD' | 'DWS' | 'ADS';
+  domain: string;             // 主题域，如"交易域"
+  targetTable: string;        // 目标表名
+  targetColumn: string;       // 目标字段名
+
+  // 调度
+  scheduleCron: string;       // 如 "0 2 * * *"
+  scheduleDesc: string;       // 如 "每天凌晨2点，T+1"
+
+  // 物化SQL
+  materializedSql: string;    // INSERT / MERGE / CREATE TABLE AS
+
+  // 状态
+  status: 'active' | 'pending' | 'deprecated';
+  version: number;
+  createdAt: string;
+  updatedAt: string;
+}</pre>
+  </div>
+  <p style="font-size:13px; color:#666;">LandingTarget 独立存储（localStorage 单独 key），通过 metricId 关联指标。</p>
+</div>
+
+<div class="section">
+  <h3>3. 页面结构（指标落地模块）</h3>
+
+  <div style="display:flex; flex-direction:column; gap:12px; margin-top:12px;">
+    <div style="border:1px solid #d9d9d9; border-radius:8px; padding:12px;">
+      <strong style="color:#1677ff;">页面1：落地总览（LandingList）</strong>
+      <p style="font-size:13px; color:#666; margin:4px 0;">左侧指标列表（已注册的全部指标）+ 右侧选中指标的落地目标列表。顶部可按层、主题域、状态筛选。</p>
+      <div style="display:flex; gap:8px;">
+        <span style="background:#f0f0f0; border-radius:3px; padding:1px 6px; font-size:11px;">ODS 3个</span>
+        <span style="background:#f0f0f0; border-radius:3px; padding:1px 6px; font-size:11px;">DWD 2个</span>
+        <span style="background:#f0f0f0; border-radius:3px; padding:1px 6px; font-size:11px;">DWS 5个</span>
+        <span style="background:#f0f0f0; border-radius:3px; padding:1px 6px; font-size:11px;">ADS 3个</span>
+      </div>
+    </div>
+
+    <div style="border:1px solid #d9d9d9; border-radius:8px; padding:12px;">
+      <strong style="color:#1677ff;">页面2：新增/编辑落地目标（LandingForm）</strong>
+      <p style="font-size:13px; color:#666; margin:4px 0;">Modal 表单：选指标（搜索下拉，联动已注册指标）→ 选层（Radio）→ 选主题域（Select + 可输入）→ 填表名/字段名 → 配调度 → 预览并编辑物化SQL → 确认</p>
+    </div>
+
+    <div style="border:1px solid #d9d9d9; border-radius:8px; padding:12px;">
+      <strong style="color:#1677ff;">关联改动：指标详情页加"去落地"按钮</strong>
+      <p style="font-size:13px; color:#666; margin:4px 0;">MetricDetail.tsx 页面顶部加一个"落地配置"按钮，点击跳转到落地 Tab 并自动选中该指标、展开其落地目标列表。</p>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>4. 物化SQL vs 业务SQL</h3>
+  <table style="width:100%; border-collapse:collapse; font-size:13px;">
+    <tr style="border-bottom:1px solid #eee; background:#fafafa;">
+      <td style="padding:8px; font-weight:600;">业务SQL（已有）</td>
+      <td style="padding:8px;">SELECT SUM(amount) FROM orders<br><span style="color:#888;">回答"指标怎么算"</span></td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;">
+      <td style="padding:8px; font-weight:600;">物化SQL（新增）</td>
+      <td style="padding:8px;">INSERT INTO dws_trade.daily_metrics (dt, order_amt)<br>SELECT dt, SUM(amount) FROM dwd.orders WHERE dt='${yesterday}'<br><span style="color:#888;">回答"结果存到哪、什么时候跑"</span></td>
+    </tr>
+  </table>
+  <p style="margin-top:8px; font-size:13px; color:#666;">物化SQL基于业务SQL自动生成，加上：目标表名、分区字段、调度时间变量。</p>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>5. 改动范围</h3>
+  <table style="width:100%; border-collapse:collapse; font-size:13px;">
+    <tr style="border-bottom:1px solid #eee; background:#fafafa;">
+      <td style="padding:6px 8px; font-weight:600;">文件</td><td style="padding:6px 8px; font-weight:600;">改动</td>
+    </tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">types/metric.ts</td><td style="padding:6px 8px;">新增 LandingTarget 接口</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">mock/data.ts</td><td style="padding:6px 8px;">新增 landingTargets 存储 + Mock数据 + CRUD</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">utils/sqlGenerator.ts</td><td style="padding:6px 8px;">新增 generateMaterializedSql()</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">App.tsx</td><td style="padding:6px 8px;">加顶部 Tabs 导航</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">MetricDetail.tsx</td><td style="padding:6px 8px;">加"落地配置"跳转按钮</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">pages/LandingList.tsx</td><td style="padding:6px 8px;"><strong>新文件</strong> — 落地总览页</td></tr>
+    <tr style="border-bottom:1px solid #eee;"><td style="padding:6px 8px;">pages/LandingForm.tsx</td><td style="padding:6px 8px;"><strong>新文件</strong> — 落地配置表单</td></tr>
+  </table>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>请确认这个设计方案</h3>
+  <p style="margin-bottom:16px;">关键设计决策回顾：</p>
+  <ul style="font-size:14px;">
+    <li>✅ 顶部Tab：指标注册 | 指标落地</li>
+    <li>✅ 1指标可配N个落地目标（不同层、不同主题域）</li>
+    <li>✅ 主题域：预定义4个 + 可自由新增</li>
+    <li>✅ 物化SQL基于业务SQL自动生成</li>
+    <li>✅ 指标详情页 → "落地配置"按钮 → 跳转到落地Tab</li>
+    <li>✅ LandingTarget 独立存储，通过 metricId 关联</li>
+  </ul>
+  <div class="options">
+    <div class="option" data-choice="yes" onclick="toggleSelect(this)">
+      <div class="letter">✓</div>
+      <div class="content"><h3>确认无误，可以进入实现计划</h3></div>
+    </div>
+    <div class="option" data-choice="no" onclick="toggleSelect(this)">
+      <div class="letter">✗</div>
+      <div class="content"><h3>还需要调整某些部分</h3></div>
+    </div>
+  </div>
+</div>

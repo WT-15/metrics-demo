@@ -80,9 +80,23 @@ export interface CatalogSource {
 }
 
 export const WarehouseLayer = {
-  ODS: 'ODS', DWD: 'DWD', DWS: 'DWS', ADS: 'ADS',
+  DWS: 'DWS', ADS: 'ADS',
 } as const;
 export type WarehouseLayer = (typeof WarehouseLayer)[keyof typeof WarehouseLayer];
+
+export interface WarehouseColumn {
+  name: string;
+  displayName: string;
+  type?: string;
+}
+
+export interface WarehouseTable {
+  name: string;
+  layer: WarehouseLayer;
+  domain: string;
+  freq: 'daily' | 'monthly';
+  columns: WarehouseColumn[];
+}
 
 export const LandingStatus = {
   Active: 'active', Pending: 'pending', Deprecated: 'deprecated',
@@ -101,6 +115,7 @@ export interface LandingTarget {
   scheduleCron: string;
   scheduleDesc: string;
   materializedSql: string;
+  freq?: 'daily' | 'monthly';
   status: LandingStatus;
   version: number;
   createdAt: string;

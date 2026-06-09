@@ -1,4 +1,4 @@
-import type { Metric, CatalogSource, LandingTarget } from '../types/metric';
+import type { Metric, CatalogSource, LandingTarget, WarehouseTable } from '../types/metric';
 import { MetricCategory, AggregationType, FormulaOperator, MetricGranularity, LandingStatus, WarehouseLayer } from '../types/metric';
 import { generateMetricSql, generateMaterializedSql } from '../utils/sqlGenerator';
 
@@ -405,7 +405,7 @@ export function deleteLanding(id: string): boolean {
 }
 
 export function getLayerLabel(layer: string): string {
-  const m: Record<string, string> = { ODS: 'ODS 贴源层', DWD: 'DWD 明细层', DWS: 'DWS 汇总层', ADS: 'ADS 应用层' };
+  const m: Record<string, string> = { DWS: 'DWS 汇总层', ADS: 'ADS 应用层' };
   return m[layer] || layer;
 }
 
@@ -415,3 +415,87 @@ export function getStatusLabel(status: string): string {
 }
 
 export const DEFAULT_DOMAINS = ['交易域', '用户域', '财务域', '流量域'];
+
+export const DOMAIN_EN_MAP: Record<string, string> = {
+  '交易域': 'trade', '用户域': 'user', '财务域': 'finance',
+  '流量域': 'traffic', '管理驾驶舱': 'mgmt',
+};
+
+export const warehouseTables: WarehouseTable[] = [
+  {
+    name: 'dws_trade_daily_metrics', layer: WarehouseLayer.DWS, domain: '交易域', freq: 'daily',
+    columns: [
+      { name: 'order_amount', displayName: '订单金额', type: 'DECIMAL(18,2)' },
+      { name: 'order_cnt', displayName: '订单数', type: 'BIGINT' },
+      { name: 'refund_amount', displayName: '退款金额', type: 'DECIMAL(18,2)' },
+      { name: 'dt', displayName: '数据日期', type: 'DATE' },
+    ],
+  },
+  {
+    name: 'dws_trade_monthly_metrics', layer: WarehouseLayer.DWS, domain: '交易域', freq: 'monthly',
+    columns: [
+      { name: 'monthly_revenue', displayName: '月营收', type: 'DECIMAL(18,2)' },
+      { name: 'monthly_orders', displayName: '月订单数', type: 'BIGINT' },
+      { name: 'dt', displayName: '数据月份', type: 'VARCHAR(7)' },
+    ],
+  },
+  {
+    name: 'dws_user_daily_metrics', layer: WarehouseLayer.DWS, domain: '用户域', freq: 'daily',
+    columns: [
+      { name: 'new_users', displayName: '新增用户', type: 'BIGINT' },
+      { name: 'active_users', displayName: '活跃用户', type: 'BIGINT' },
+      { name: 'churn_users', displayName: '流失用户', type: 'BIGINT' },
+      { name: 'dt', displayName: '数据日期', type: 'DATE' },
+    ],
+  },
+  {
+    name: 'dws_finance_daily_metrics', layer: WarehouseLayer.DWS, domain: '财务域', freq: 'daily',
+    columns: [
+      { name: 'gross_margin', displayName: '毛利率', type: 'DECIMAL(5,2)' },
+      { name: 'net_profit', displayName: '净利润', type: 'DECIMAL(18,2)' },
+      { name: 'total_cost', displayName: '总成本', type: 'DECIMAL(18,2)' },
+      { name: 'dt', displayName: '数据日期', type: 'DATE' },
+    ],
+  },
+  {
+    name: 'ads_mgmt_daily', layer: WarehouseLayer.ADS, domain: '管理驾驶舱', freq: 'daily',
+    columns: [
+      { name: 'revenue', displayName: '当日营收', type: 'DECIMAL(18,2)' },
+      { name: 'orders', displayName: '当日订单数', type: 'BIGINT' },
+      { name: 'aov', displayName: '客单价', type: 'DECIMAL(10,2)' },
+      { name: 'conversion', displayName: '转化率', type: 'DECIMAL(5,2)' },
+      { name: 'dt', displayName: '数据日期', type: 'DATE' },
+    ],
+  },
+  {
+    name: 'ads_mgmt_monthly', layer: WarehouseLayer.ADS, domain: '管理驾驶舱', freq: 'monthly',
+    columns: [
+      { name: 'monthly_revenue', displayName: '月营收', type: 'DECIMAL(18,2)' },
+      { name: 'monthly_orders', displayName: '月订单数', type: 'BIGINT' },
+      { name: 'avg_order_value', displayName: '月均客单价', type: 'DECIMAL(10,2)' },
+      { name: 'conversion_rate', displayName: '月转化率', type: 'DECIMAL(5,2)' },
+      { name: 'dt', displayName: '数据月份', type: 'VARCHAR(7)' },
+    ],
+  },
+];
+
+export function getWarehouseTables(): WarehouseTable[] { return warehouseTables; }
+
+export function searchWarehouseTables(keyword?: string, layer?: string): WarehouseTable[] {
+  let result = warehouseTables;
+  if (layer) result = result.filter((t) => t.layer === layer);
+  if (keyword && keyword.trim()) {
+    const q = keyword.trim().toLowerCase();
+    result = result.filter((t) =>
+      t.name.toLowerCase().includes(q) ||
+      t.domain.includes(q) ||
+      t.columns.some((c) => c.name.toLowerCase().includes(q) || c.displayName.includes(q))
+    );
+  }
+  return result;
+}
+
+export function generateTableName(layer: string, domain: string, freq: string): string {
+  const domainEn = DOMAIN_EN_MAP[domain] || domain.toLowerCase().replace(/\s/g, '_');
+  return `${layer.toLowerCase()}_${domainEn}_${freq}`;
+}

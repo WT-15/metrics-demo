@@ -1,0 +1,105 @@
+<h2>一个指标 → 多个落地目标</h2>
+<p class="subtitle">例如"订单总额"同时在 DWS 层和 ADS 层各有一个落地，DWS 层又分不同主题域</p>
+
+<div class="section">
+  <div style="background:#fafafa; border-radius:8px; padding:16px; margin-bottom:24px;">
+    <div style="display:flex; align-items:center; gap:12px; margin-bottom:12px;">
+      <span style="background:#1677ff; color:#fff; border-radius:4px; padding:2px 8px; font-size:12px;">原子</span>
+      <strong style="font-size:18px;">订单总额</strong>
+      <span style="color:#888; font-size:13px;">SUM(orders.amount)</span>
+    </div>
+    <span style="color:#888; font-size:12px;">3 个落地目标</span>
+  </div>
+
+  <div style="display:flex; flex-direction:column; gap:12px;">
+    <!-- Landing 1 -->
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div style="flex:1; border:1px solid #d9d9d9; border-radius:8px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <span style="background:#722ed1; color:#fff; border-radius:4px; padding:2px 8px; font-size:12px; margin-right:8px;">DWS</span>
+            <span style="background:#ffd591; border-radius:4px; padding:2px 8px; font-size:12px;">交易域</span>
+          </div>
+          <span style="font-size:12px; color:#52c41a;">● 已生效</span>
+        </div>
+        <div style="font-size:13px;">
+          <div>表：<code>dws_trade_daily_metrics</code></div>
+          <div>字段：<code>order_amount</code></div>
+          <div>调度：每天 02:00，T+1</div>
+        </div>
+      </div>
+      <button class="mock-button" style="font-size:12px; white-space:nowrap;">编辑</button>
+    </div>
+
+    <!-- Landing 2 -->
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div style="flex:1; border:1px solid #d9d9d9; border-radius:8px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <span style="background:#722ed1; color:#fff; border-radius:4px; padding:2px 8px; font-size:12px; margin-right:8px;">DWS</span>
+            <span style="background:#b7eb8f; border-radius:4px; padding:2px 8px; font-size:12px;">财务域</span>
+          </div>
+          <span style="font-size:12px; color:#52c41a;">● 已生效</span>
+        </div>
+        <div style="font-size:13px;">
+          <div>表：<code>dws_finance_daily_metrics</code></div>
+          <div>字段：<code>total_revenue</code></div>
+          <div>调度：每天 02:30，T+1</div>
+        </div>
+      </div>
+      <button class="mock-button" style="font-size:12px; white-space:nowrap;">编辑</button>
+    </div>
+
+    <!-- Landing 3 -->
+    <div style="display:flex; gap:16px; align-items:center;">
+      <div style="flex:1; border:1px dashed #fa8c16; border-radius:8px; padding:12px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+          <div>
+            <span style="background:#cf1322; color:#fff; border-radius:4px; padding:2px 8px; font-size:12px; margin-right:8px;">ADS</span>
+            <span style="background:#ffadd2; border-radius:4px; padding:2px 8px; font-size:12px;">管理驾驶舱</span>
+          </div>
+          <span style="font-size:12px; color:#fa8c16;">○ 待部署</span>
+        </div>
+        <div style="font-size:13px;">
+          <div>表：<code>ads_mgmt_dashboard_monthly</code></div>
+          <div>字段：<code>monthly_revenue</code></div>
+          <div>调度：每月 1 号 03:00，T+1</div>
+        </div>
+      </div>
+      <button class="mock-button" style="font-size:12px; white-space:nowrap;">编辑</button>
+    </div>
+  </div>
+
+  <div style="margin-top:16px; text-align:center;">
+    <button class="mock-button" style="background:#1677ff; color:#fff;">+ 新增落地目标</button>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>主题域 是落地配置的关键维度吗？</h3>
+  <p style="margin-bottom:12px;">主题域（交易域、财务域、用户域...）决定了同一层的同一指标可能因业务视角不同而落入不同表。</p>
+
+  <div class="options">
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>预定义主题域枚举</h3>
+        <p>在 Mock 数据中预设几个主题域（交易域、财务域、用户域、营销域...），用户从下拉列表中选择</p>
+      </div>
+    </div>
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>自由输入主题域</h3>
+        <p>用户可以自由创建主题域名称，更灵活但结构松散</p>
+      </div>
+    </div>
+    <div class="option" data-choice="c" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>预定义 + 可新增</h3>
+        <p>预设几个常用的，同时允许用户自由添加新的主题域（推荐 Demo 场景）</p>
+      </div>
+    </div>
+  </div>
+</div>

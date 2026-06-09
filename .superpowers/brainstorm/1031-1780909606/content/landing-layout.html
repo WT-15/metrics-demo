@@ -1,0 +1,75 @@
+<h2>指标落地 — 页面布局草图</h2>
+<p class="subtitle">左侧：已注册的指标列表（从指标注册Demo联动过来）。右侧：选中指标后的落地配置表单。</p>
+
+<div class="split">
+  <div class="mockup">
+    <div class="mockup-header">已有指标（联动指标注册）</div>
+    <div class="mockup-body">
+      <div class="mock-nav" style="margin-bottom:8px;">🔍 搜索 | [原子▾] [派生▾] [衍生▾]</div>
+      <table style="width:100%; font-size:12px; border-collapse:collapse;">
+        <tr style="border-bottom:1px solid #eee; color:#888;">
+          <td style="padding:4px;">指标名</td><td style="padding:4px;">类型</td><td style="padding:4px;">落地状态</td>
+        </tr>
+        <tr style="border-bottom:1px solid #eee; background:#f0f5ff;">
+          <td style="padding:6px 4px; font-weight:600;">订单总额</td>
+          <td style="padding:6px 4px;"><span style="background:#1677ff; color:#fff; border-radius:3px; padding:1px 6px; font-size:11px;">原子</span></td>
+          <td style="padding:6px 4px;"><span style="color:#1677ff;">● 已落地 DWS</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #eee; background:#fff7e6;">
+          <td style="padding:6px 4px; font-weight:600;">订单数</td>
+          <td style="padding:6px 4px;"><span style="background:#1677ff; color:#fff; border-radius:3px; padding:1px 6px; font-size:11px;">原子</span></td>
+          <td style="padding:6px 4px;"><span style="color:#fa8c16;">○ 待落地</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #eee; background:#fff7e6;">
+          <td style="padding:6px 4px; font-weight:600;">毛利率</td>
+          <td style="padding:6px 4px;"><span style="background:#722ed1; color:#fff; border-radius:3px; padding:1px 6px; font-size:11px;">衍生</span></td>
+          <td style="padding:6px 4px;"><span style="color:#fa8c16;">○ 待落地</span></td>
+        </tr>
+        <tr style="border-bottom:1px solid #eee; background:#f0f5ff;">
+          <td style="padding:6px 4px; font-weight:600;">客单价</td>
+          <td style="padding:6px 4px;"><span style="background:#722ed1; color:#fff; border-radius:3px; padding:1px 6px; font-size:11px;">衍生</span></td>
+          <td style="padding:6px 4px;"><span style="color:#1677ff;">● 已落地 ADS</span></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+
+  <div class="mockup">
+    <div class="mockup-header">落地配置：订单数</div>
+    <div class="mockup-body" style="font-size:13px;">
+      <div style="margin-bottom:12px; background:#f5f5f5; border-radius:6px; padding:8px;">
+        <strong>源指标信息</strong><br>
+        订单数 = COUNT(orders.id)，原子指标，粒度：天
+      </div>
+
+      <div style="margin-bottom:8px;"><strong>数仓分层</strong></div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <button class="mock-button" style="background:#f0f0f0;">ODS</button>
+        <button class="mock-button" style="background:#f0f0f0;">DWD</button>
+        <button class="mock-button" style="background:#1677ff; color:#fff;">DWS</button>
+        <button class="mock-button" style="background:#f0f0f0;">ADS</button>
+      </div>
+
+      <div style="margin-bottom:8px;"><strong>目标表</strong></div>
+      <input class="mock-input" placeholder="例如：dws_order_daily_summary" style="width:100%; margin-bottom:4px;">
+      <input class="mock-input" placeholder="目标字段名，例如：order_cnt" style="width:100%; margin-bottom:12px;">
+
+      <div style="margin-bottom:8px;"><strong>调度配置</strong></div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input class="mock-input" placeholder="cron: 0 2 * * *" style="flex:1;">
+        <input class="mock-input" placeholder="T+1" style="width:80px;">
+      </div>
+
+      <div style="margin-bottom:8px;"><strong>物化SQL</strong> <span style="font-size:11px; color:#888;">（自动生成，可编辑）</span></div>
+      <div style="background:#1e1e1e; color:#d4d4d4; padding:12px; border-radius:6px; font-family:monospace; font-size:11px; margin-bottom:12px;">
+        INSERT INTO dws_order_daily_summary (dt, order_cnt)<br>
+        SELECT dt, COUNT(id)<br>
+        FROM dwd_orders<br>
+        WHERE dt = '${yesterday}'<br>
+        GROUP BY dt;
+      </div>
+
+      <button class="mock-button" style="background:#52c41a; color:#fff; width:100%;">确认落地</button>
+    </div>
+  </div>
+</div>

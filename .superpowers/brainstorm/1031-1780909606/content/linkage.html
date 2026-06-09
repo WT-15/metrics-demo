@@ -1,0 +1,72 @@
+<h2>指标注册与指标落地 — 如何联动？</h2>
+<p class="subtitle">这两个 Demo 在同一个 React 项目中，应该用怎样的导航结构和交互方式串联？</p>
+
+<div class="section">
+  <h3>方案对比</h3>
+
+  <div class="options">
+    <div class="option" data-choice="a" onclick="toggleSelect(this)">
+      <div class="letter">A</div>
+      <div class="content">
+        <h3>顶部 Tab 导航</h3>
+        <div style="font-size:13px; color:#666; margin:8px 0;">
+          <div style="background:#f0f0f0; border-radius:6px; padding:8px; text-align:center;">
+            <span style="background:#1677ff; color:#fff; padding:4px 12px; border-radius:4px; margin-right:8px;">指标注册</span>
+            <span style="padding:4px 12px;">指标落地</span>
+          </div>
+          <br>
+          App 顶部两个 Tab，切换整个页面内容。简单直接。
+        </div>
+        <div class="pros-cons" style="margin-top:8px;">
+          <div class="pros"><h4>优点</h4><ul><li>结构清晰，两个模块并列</li><li>实现最简单</li></ul></div>
+          <div class="cons"><h4>缺点</h4><ul><li>两个模块相互独立，缺少流程感</li><li>从指标详情到落地的跳转不够直观</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option" data-choice="b" onclick="toggleSelect(this)">
+      <div class="letter">B</div>
+      <div class="content">
+        <h3>顶部 Tab + 内部互通跳转</h3>
+        <div style="font-size:13px; color:#666; margin:8px 0;">
+          方案 A + <strong>指标详情页里加"去落地"按钮</strong>，点击后跳到指标落地 Tab 并自动选中该指标。
+        </div>
+        <div class="pros-cons" style="margin-top:8px;">
+          <div class="pros"><h4>优点</h4><ul><li>双向联动，流程顺畅</li><li>从注册→落地的路径清晰</li></ul></div>
+          <div class="cons"><h4>缺点</h4><ul><li>需要跨 Tab 状态传递（URL 参数或全局状态）</li></ul></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="option" data-choice="c" onclick="toggleSelect(this)">
+      <div class="letter">C</div>
+      <div class="content">
+        <h3>左侧侧边栏 + 两步流程引导</h3>
+        <div style="font-size:13px; color:#666; margin:8px 0;">
+          Ant Design Layout 的 Sider 模式，侧边栏显示两个菜单项。指标详情页内嵌"落地"子页面。
+        </div>
+        <div class="pros-cons" style="margin-top:8px;">
+          <div class="pros"><h4>优点</h4><ul><li>更专业的后台管理体验</li><li>侧边栏扩展性好（后续加更多模块）</li></ul></div>
+          <div class="cons"><h4>缺点</h4><ul><li>需要重组现有布局</li><li>对 Demo 来说偏重</li></ul></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="margin-top:24px;">
+  <h3>推荐 B：顶部 Tab + 互通跳转</h3>
+  <p>最适合当前项目状态——改动最小、联动关系清晰、Demo 演示流程完整。</p>
+
+  <div style="background:#f0f5ff; border-radius:8px; padding:16px; margin-top:12px;">
+    <strong>用户操作流程：</strong>
+    <div style="margin:8px 0; font-size:14px;">
+      ① 在"指标注册"里创建指标（原子/派生/衍生）<br>
+      ② 查看指标详情，看到生成的业务 SQL<br>
+      ③ 点击<strong>"落地配置"</strong>按钮 → 跳到"指标落地"Tab<br>
+      ④ 指标落地页面自动选中该指标，展示已有的落地目标<br>
+      ⑤ 用户新增/编辑落地目标：选层、选表、配调度、确认物化 SQL<br>
+      ⑥ 保存后，回到指标详情页可以看到落地状态
+    </div>
+  </div>
+</div>
