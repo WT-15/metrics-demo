@@ -1,73 +1,70 @@
-# React + TypeScript + Vite
+# 指标管理平台
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个轻量级的指标管理与落地 Demo，支持三层指标体系的注册、血缘追踪、SQL 生成，以及指标到数仓目标表的落地映射。
 
-Currently, two official plugins are available:
+## 功能模块
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+### 指标注册
 
-## React Compiler
+- **原子指标** — 最基础的统计单元，直接绑定数据表字段 + 聚合方式
+- **派生指标** — 在原子指标基础上增加时间周期、业务修饰词等进行范围圈定
+- **衍生指标** — 对已有指标做多步链式运算（加减乘除），支持字面值参与计算
+- 自动生成业务 SQL 与指标血缘可视化
+- camelCase 命名校验、版本管理、标签与业务术语关联
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+### 指标落地
 
-## Expanding the ESLint configuration
+- **数仓分层** — DWS 汇总层 / ADS 应用层
+- **主题域管理** — 预定义（交易域、用户域、财务域、流量域）+ 可自定义
+- **预制数仓表** — 6 张 DWS/ADS 表，含字段元数据，支持模糊搜索
+- **新建表** — 按 `{层}_{主题}__{频率}` 命名规范自动建议表名
+- **物化 SQL 自动生成** — 基于业务 SQL + 目标表/字段 + 调度变量
+- **调度配置** — Cron 表达式 + 可读调度描述
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 指标体系
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```
+原子指标 (Atomic)
+  │  绑定表+字段+聚合，如：订单总额 = SUM(orders.amount)
+  │
+  ├──→ 派生指标 (Derived)
+  │     原子指标 + 时间/修饰词圈定，如：Q4华南区订单总额
+  │
+  └──→ 衍生指标 (Derivative)
+        多步链式运算，如：(订单总额 − 成本总额) ÷ 订单总额 × 100 = 毛利率
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+## 技术栈
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+| 层 | 技术 |
+|------|------|
+| 框架 | React 18 + TypeScript |
+| 构建 | Vite 8 |
+| UI | Ant Design 5 |
+| 数据 | localStorage 持久化 |
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+## 快速启动
+
+```bash
+npm install
+npm run dev
+```
+
+浏览器打开 `http://localhost:5173`
+
+## 项目结构
+
+```
+src/
+├── types/metric.ts          # 指标与落地目标类型定义
+├── mock/data.ts             # Mock 数据、数据目录、数仓表元数据、CRUD
+├── utils/sqlGenerator.ts    # 业务 SQL 与物化 SQL 生成引擎
+├── pages/
+│   ├── MetricList.tsx       # 指标注册 — 列表页
+│   ├── MetricForm.tsx       # 指标注册 — 创建/编辑表单（三步：选类型 → 配属性 → 分类）
+│   ├── MetricDetail.tsx     # 指标注册 — 详情页（血缘图 + 业务 SQL）
+│   ├── LandingList.tsx      # 指标落地 — 左右分栏总览
+│   └── LandingForm.tsx      # 指标落地 — 配置表单（选指标 → 选表 → 生成物化 SQL）
+├── App.tsx                  # 顶部 Tab 导航（指标注册 | 指标落地）
+└── main.tsx                 # 入口
 ```
